@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Type {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  pokemonCards PokemonCard[]
+  attacks      PokemonAttack[]
+}
+
+model PokemonAttack {
+  id      Int    @id @default(autoincrement())
+  name    String
+  damages Int
+  type    Type   @relation(fields: [typeId], references: [id])
+  typeId  Int
+
+  pokemonCards PokemonCard[]
+}
+
+model PokemonCard {
+  id         Int     @id @default(autoincrement())
+  name       String  @unique
+  pokedexId  Int     @unique
+  type       Type    @relation(fields: [typeId], references: [id])
+  typeId     Int
+  lifePoints Int
+  weakness   String?
+  size       Float?
+  weight     Float?
+  imageUrl   String?
+  attack     PokemonAttack  @relation(fields: [attackId], references: [id])
+  attackId   Int  
+}
+
+model User {
+  id       Int @id @default(autoincrement())
+  email    String @unique
+  password String // à crypter
+}
+

@@ -1,0 +1,431 @@
+openapi: 3.0.0
+info:
+  title: API de gestion de cartes Pokémon
+  description: Documentation de l'API pour gérer les utilisateurs et les cartes Pokémon
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Pokemon
+    description: Routes pour la gestion des cartes Pokémon
+  - name: User
+    description: Routes pour la gestion des utilisateurs
+paths:
+  /pokemon:
+    get:
+      tags:
+        - Pokemon
+      summary: Récupérer toutes les cartes Pokémon
+      responses:
+        '200':
+          description: Liste des cartes Pokémon
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pokemon'
+        '204':
+          description: Aucun Pokémon trouvé
+    post:
+      tags:
+        - Pokemon
+      summary: Ajouter un nouveau Pokémon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pokemon'
+      responses:
+        '201':
+          description: Pokémon créé avec succès
+        '400':
+          description: Erreur dans les données fournies
+  /pokemon/{pokemonCardId}:
+    get:
+      tags:
+        - Pokemon
+      summary: Récupérer une carte Pokémon par ID
+      parameters:
+        - name: pokemonCardId
+          in: path
+          required: true
+          description: ID du Pokémon
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Pokémon trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pokemon'
+        '404':
+          description: Pokémon non trouvé
+    put:
+      tags:
+        - Pokemon
+      summary: Mettre à jour un Pokémon
+      parameters:
+        - name: pokemonCardId
+          in: path
+          required: true
+          description: ID du Pokémon
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pokemon'
+      responses:
+        '200':
+          description: Pokémon modifié avec succès
+        '400':
+          description: Erreur dans les données fournies
+        '404':
+          description: Pokémon non trouvé
+    delete:
+      tags:
+        - Pokemon
+      summary: Supprimer un Pokémon
+      parameters:
+        - name: pokemonCardId
+          in: path
+          required: true
+          description: ID du Pokémon
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Pokémon supprimé avec succès
+        '404':
+          description: Pokémon non trouvé
+  /user:
+    get:
+      tags:
+        - User
+      summary: Récupérer tous les utilisateurs
+      responses:
+        '200':
+          description: Liste des utilisateurs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '204':
+          description: Aucun utilisateur trouvé
+    post:
+      tags:
+        - User
+      summary: Créer un utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: L'email de l'utilisateur
+                  example: 'user@example.com'
+                password:
+                  type: string
+                  description: Le mot de passe de l'utilisateur
+                  example: 'password123'
+      responses:
+        '201':
+          description: Utilisateur créé avec succès
+        '400':
+          description: Email ou mot de passe manquants ou invalide
+        '409':
+          description: L'email est déjà utilisé
+  /user/{userId}:
+    get:
+      tags:
+        - User
+      summary: Récupérer un utilisateur par ID
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: ID de l'utilisateur
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Utilisateur trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Utilisateur non trouvé
+    put:
+      tags:
+        - User
+      summary: Mettre à jour un utilisateur
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: ID de l'utilisateur
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: Utilisateur modifié avec succès
+        '400':
+          description: Erreur dans les données fournies
+        '404':
+          description: Utilisateur non trouvé
+    delete:
+      tags:
+        - User
+      summary: Supprimer un utilisateur
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: ID de l'utilisateur
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Utilisateur supprimé avec succès
+        '404':
+          description: Utilisateur non trouvé
+  /user/login:
+    post:
+      tags:
+        - User
+      summary: Connecter un utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: L'email de l'utilisateur
+                  example: 'user@example.com'
+                password:
+                  type: string
+                  description: Le mot de passe de l'utilisateur
+                  example: 'password123'
+      responses:
+        '200':
+          description: Authentification réussie, un token est retourné
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Le token JWT pour l'utilisateur
+                    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+        '400':
+          description: Email ou mot de passe manquants ou incorrects
+        '404':
+          description: Utilisateur non trouvé
+
+  /pokemonAttack:
+    get:
+      summary: Récupérer toutes les attaques
+      tags:
+        - Attaques
+      responses:
+        '200':
+          description: Liste des attaques récupérée avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PokemonAttack'
+        '204':
+          description: Pas d'attaque trouvée
+        '500':
+          description: Erreur interne du serveur
+
+    post:
+      summary: Créer une nouvelle attaque
+      tags:
+        - Attaques
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PokemonAttackInput'
+      responses:
+        '201':
+          description: Attaque créée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokemonAttack'
+        '400':
+          description: Erreur de validation (champ manquant ou attaque déjà existante)
+        '500':
+          description: Erreur interne du serveur
+
+  /pokemonAttack/{id}:
+    get:
+      summary: Récupérer une attaque par son ID
+      tags:
+        - Attaques
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Attaque trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokemonAttack'
+        '404':
+          description: Attaque non trouvée
+        '500':
+          description: Erreur interne du serveur
+
+    put:
+      summary: Mettre à jour une attaque
+      tags:
+        - Attaques
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PokemonAttackInput'
+      responses:
+        '200':
+          description: Attaque mise à jour avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokemonAttack'
+        '400':
+          description: Erreur de validation (champ manquant ou attaque déjà existante)
+        '404':
+          description: Attaque non trouvée
+        '500':
+          description: Erreur interne du serveur
+
+    delete:
+      summary: Supprimer une attaque
+      tags:
+        - Attaques
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Attaque supprimée avec succès
+        '400':
+          description: Impossible de supprimer l'attaque (utilisée par un Pokémon)
+        '404':
+          description: Attaque non trouvée
+        '500':
+          description: Erreur interne du serveur
+
+components:
+  schemas:
+    Pokemon:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: L'ID du Pokémon
+        name:
+          type: string
+          description: Le nom du Pokémon
+        pokedexId:
+          type: integer
+          description: Le numéro Pokédex du Pokémon
+        typeId:
+          type: integer
+          description: L'ID du type du Pokémon
+        lifePoints:
+          type: integer
+          description: Les points de vie du Pokémon
+        attackId:
+          type: integer
+          description: L'ID de l'attaque du Pokémon
+        weakness:
+          type: string
+          description: La faiblesse du Pokémon
+        size:
+          type: float
+          description: La taille du Pokémon
+        weight:
+          type: float
+          description: Le poids du Pokémon
+        imageUrl:
+          type: string
+          description: L'URL de l'image du Pokémon
+      required:
+        - name
+        - pokedexId
+        - typeId
+        - lifePoints
+        - attackId
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: L'ID de l'utilisateur
+        email:
+          type: string
+          description: L'email de l'utilisateur
+        password:
+          type: string
+          description: Le mot de passe de l'utilisateur
+      required:
+        - email
+        - password
+
+    PokemonAttack:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        damages:
+          type: integer
+        typeId:
+          type: integer
+      required:
+        - name
+        - damages
+        - typeId
